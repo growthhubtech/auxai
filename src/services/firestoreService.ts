@@ -3,9 +3,11 @@ import {
   query,
   where,
   getDocs,
-  addDoc,
+  doc,
+  setDoc,
   updateDoc,
   serverTimestamp,
+  increment,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { UserRecord, Recommendation } from '@/types/index';
@@ -32,13 +34,9 @@ export async function getUserRecord(email: string, phone: string): Promise<UserR
   return null;
 }
 
-export async function upsertUserRecord(data: {
-  name: string;
-  email: string;
-  phone: string;
-  recommendations: Recommendation[];
-  usageCounter: number;
-}): Promise<void> {
+export async function upsertUserRecord(
+  data: Omit<UserRecord, 'createdAt' | 'updatedAt'>
+): Promise<void> {
   const usersRef = collection(db, USERS_COLLECTION);
 
   // Try to find existing record by email first
@@ -49,7 +47,7 @@ export async function upsertUserRecord(data: {
     const docRef = emailSnap.docs[0].ref;
     await updateDoc(docRef, {
       recommendations: data.recommendations,
-      usageCounter: data.usageCounter + 1,
+      usageCounter: increment(1),
       updatedAt: serverTimestamp(),
     });
     return;
@@ -63,14 +61,15 @@ export async function upsertUserRecord(data: {
     const docRef = phoneSnap.docs[0].ref;
     await updateDoc(docRef, {
       recommendations: data.recommendations,
-      usageCounter: data.usageCounter + 1,
+      usageCounter: increment(1),
       updatedAt: serverTimestamp(),
     });
     return;
   }
 
-  // Create new record
-  await addDoc(usersRef, {
+  // Create new record — always set usageCounter to 1 regardless of passed-in value
+  const newDocRef = doc(usersRef);
+  await setDoc(newDocRef, {
     name: data.name,
     email: data.email,
     phone: data.phone,
