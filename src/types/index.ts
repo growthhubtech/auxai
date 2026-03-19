@@ -2,7 +2,7 @@ import { Timestamp } from 'firebase/firestore';
 
 export interface Recommendation {
   career: string;
-  likelihood: number; // integer 0–100
+  likelihood: number;
 }
 
 export interface UserRecord {
@@ -24,6 +24,11 @@ export interface ProfileInput {
   currentCareer: string;
 }
 
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+}
+
 export interface QAPair {
   question: string;
   answer: string;
@@ -31,7 +36,7 @@ export interface QAPair {
 
 export interface SessionState {
   profile: ProfileInput;
-  questions: string[];
+  questions: QuizQuestion[];
   answers: string[];
   currentQuestionIndex: number;
   recommendations: Recommendation[];
@@ -42,12 +47,11 @@ export interface ValidationResult {
   errors: Record<string, string>;
 }
 
-// API request/response types
 export interface CheckLimitRequest { email: string; phone: string; }
 export type CheckLimitResponse = { allowed: true } | { redirect: string };
 
 export interface GenerateQuestionsRequest { name: string; age: number; sex: string; career: string; }
-export interface GenerateQuestionsResponse { questions: string[]; }
+export interface GenerateQuestionsResponse { questions: QuizQuestion[]; }
 
 export interface AnalyzeRequest {
   profile: { name: string; age: number; sex: string; career: string };

@@ -20,7 +20,7 @@ function buildPrompt(
       ? `\n\nAdditional context documents:\n${contextDocs.map((doc, i) => `[${i + 1}] ${doc}`).join('\n')}`
       : '';
 
-  return `You are a career guidance expert. Analyze the following user profile and their answers to 10 assessment questions, then recommend exactly 3 tech/AI-related career paths.
+  return `You are a tech career guidance expert. Analyze the following user profile and their answers to 10 assessment questions, then recommend exactly 3 specific tech courses or technical skills they should learn.
 
 User Profile:
 Name: ${profile.name}
@@ -31,9 +31,11 @@ Current Career: ${profile.currentCareer}${contextSection}
 Question & Answer Pairs:
 ${qaPairsText}
 
+IMPORTANT: Recommendations MUST be specific tech courses or technical skills only (e.g. "Machine Learning with Python", "Full-Stack Web Development", "Cloud Architecture on AWS", "Data Analysis with SQL & Python"). Do NOT suggest non-tech careers, soft skills, or general advice.
+
 Respond with a JSON object containing a single key "recommendations" whose value is an array of exactly 3 objects. Each object must have:
-- "career": a non-empty string with the career path or skill name
-- "likelihood": an integer between 0 and 100 representing the success likelihood percentage
+- "career": a non-empty string naming the specific tech course or skill
+- "likelihood": an integer between 0 and 100 representing how well-suited the user is for this path
 
 Do not include any other keys.`;
 }

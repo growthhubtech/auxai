@@ -4,69 +4,87 @@ import { useState } from 'react';
 
 interface QuestionCardProps {
   question: string;
+  options: string[];
   index: number;
   total: number;
-  answer: string;
   onAnswer: (answer: string) => void;
   onBack?: () => void;
+  loading?: boolean;
 }
 
-export default function QuestionCard({
-  question,
-  index,
-  total,
-  answer,
-  onAnswer,
-  onBack,
-}: QuestionCardProps) {
-  const [localAnswer, setLocalAnswer] = useState(answer);
-  const [answerError, setAnswerError] = useState('');
+const LABELS = ['a', 'b', 'c', 'd'];
+
+export default function QuestionCard({ question, options, index, total, onAnswer, onBack, loading }: QuestionCardProps) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const isLast = index === total - 1;
 
   function handleNext() {
-    if (!localAnswer.trim()) {
-      setAnswerError('Please provide an answer before continuing.');
-      return;
-    }
-    setAnswerError('');
-    onAnswer(localAnswer);
-  }
-
-  function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
-    setLocalAnswer(e.target.value);
-    if (answerError) setAnswerError('');
+    if (!selected) { setError(true); return; }
+    onAnswer(selected);
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="text-sm font-medium text-gray-500">
-        Question {index + 1} of {total}
-      </p>
-
-      <p className="text-lg font-semibold text-gray-800">{question}</p>
-
-      <div className="flex flex-col gap-1">
-        <textarea
-          value={localAnswer}
-          onChange={handleChange}
-          rows={4}
-          placeholder="Type your answer here…"
-          className={[
-            'w-full rounded-md border px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2',
-            answerError
-              ? 'border-red-400 focus:ring-red-400'
-              : 'border-gray-300 focus:ring-blue-400',
-          ].join(' ')}
-        />
-        {answerError && <p className="text-xs text-red-600">{answerError}</p>}
+    <div className="flex flex-col items-center w-full">
+      {/* Progress */}
+      <div className="w-full flex items-center gap-3 mb-8">
+        <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-pink-500 to-violet-500 transition-all duration-500"
+            style={{ width: `${((index + 1) / total) * 100}%` }}
+          />
+        </div>
+        <span className="text-xs text-indigo-300 shrink-0">{index + 1} / {total}</span>
       </div>
 
-      <div className="flex gap-3">
+      {/* Question box */}
+      <div className="relative w-full rounded-3xl p-px bg-gradient-to-br from-pink-500 via-violet-500 to-yellow-400 mb-6">
+        {/* ? badge */}
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-lg">
+          <span className="text-sm font-black text-indigo-900">?</span>
+        </div>
+        <div className="rounded-3xl bg-indigo-950 px-6 pt-10 pb-6 text-center">
+          <p className="text-white text-lg font-medium leading-snug">{question}</p>
+        </div>
+      </div>
+
+      {/* Options */}
+      <div className="w-full flex flex-col gap-3">
+        {options.map((opt, i) => {
+          const isSelected = selected === opt;
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => { setSelected(opt); setError(false); }}
+              className={[
+                'w-full flex items-center gap-4 rounded-full px-4 py-3 text-left transition-all',
+                isSelected
+                  ? 'bg-gradient-to-r from-green-400/20 to-green-500/10 border border-green-400 text-white'
+                  : 'bg-white/5 border border-white/10 text-white hover:bg-white/10',
+              ].join(' ')}
+            >
+              <span className={[
+                'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0',
+                isSelected ? 'bg-green-400 text-indigo-950' : 'bg-white/10 text-white',
+              ].join(' ')}>
+                {LABELS[i]}
+              </span>
+              <span className="font-semibold text-sm">{opt}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {error && <p className="mt-3 text-xs text-pink-400">Please select an option to continue.</p>}
+
+      {/* Nav */}
+      <div className="w-full flex gap-3 mt-8">
         {index > 0 && onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400"
+            className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
           >
             Back
           </button>
@@ -74,9 +92,11 @@ export default function QuestionCard({
         <button
           type="button"
           onClick={handleNext}
-          className="ml-auto rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          disabled={loading}
+          className="ml-auto rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex items-center gap-2"
         >
-          {isLast ? 'Submit' : 'Next'}
+          {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+          {isLast ? 'Submit' : 'Next →'}
         </button>
       </div>
     </div>
